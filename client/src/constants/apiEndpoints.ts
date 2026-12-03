@@ -25,6 +25,11 @@ export const API_ENDPOINTS = {
 
     GET_SINGLE_USER: (id: string) =>
       `/api/user/${id}/getSingle/profile`,
+    FOLLOW_USER: (id: string) => `/api/user/${id}/follow`,
+    UNFOLLOW_USER: (id: string) => `/api/user/${id}/unfollow`,
+    SEND_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/followRequest`,
+    CANCEL_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/unfollowRequest`,
+    GET_FOLLOW_REQUESTS: "/api/user/follow-requests",
   },
 
   // ========================================

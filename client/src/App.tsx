@@ -13,6 +13,7 @@ import UserFeed from "./pages/UserFeed";
 import ExploreProjects from "./pages/ExploreProjects";
 import FindDevelopers from "./pages/FindDevelopers";
 import MyProfile from "./pages/MyProfile";
+import Settings from "./pages/Settings";
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
           <Route path="exploreProjects" element={<ExploreProjects />} />
           <Route path="findDevelopers" element={<FindDevelopers />} />
           <Route path="myProfile" element={<MyProfile />} />
+          <Route path="settings" element={<Settings />} />
         </Route>
         </Route>
         <Route path="/register" element={<Register />} />

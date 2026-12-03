@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getMyProfile } from "../services/userService";
 import { TbSourceCode } from "react-icons/tb";
+import EditProfile from "../components/user/EditProfile";
 
 interface UserProfile {
   _id: string;
@@ -23,6 +24,7 @@ interface UserProfile {
 }
 
 const MyProfile = () => {
+  const[isEditOpen, setIsEditOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -84,7 +86,7 @@ const MyProfile = () => {
                 )}
               </div>
 
-              <button
+              <button  onClick={() => setIsEditOpen(true)}
                 className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 transition text-sm font-medium"
               >
                 Edit Profile
@@ -162,6 +164,16 @@ const MyProfile = () => {
             </p>
           )}
         </div>
+
+        {isEditOpen && (
+          <EditProfile
+            user={user}
+            onClose={() => setIsEditOpen(false)}
+            onUpdated={(updatedUser) => {
+              setUser((prev) => (prev ? { ...prev, ...updatedUser } : prev));
+            }}
+          />
+        )}
 
       </div>
     </div>

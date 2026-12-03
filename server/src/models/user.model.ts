@@ -18,6 +18,8 @@ export interface IUser extends Document {
   following?: mongoose.Types.ObjectId[];
 
   role: "user" | "admin";
+  isPrivate: boolean;
+  followRequests?: mongoose.Types.ObjectId[];
 }
 
 const userSchema: Schema<IUser> = new Schema(
@@ -27,6 +29,10 @@ const userSchema: Schema<IUser> = new Schema(
   enum: ["user", "admin"],
   default: "user",
 },
+    isPrivate: {
+      type: Boolean,
+      default: false,
+    },
     name: {
       type: String,
       required: true,
@@ -93,7 +99,14 @@ const userSchema: Schema<IUser> = new Schema(
         ref: "User",
       },
     ],
+    followRequests: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+      },
+    ],
   },
+
   {
     timestamps: true,
   }
