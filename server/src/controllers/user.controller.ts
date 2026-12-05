@@ -3,6 +3,7 @@
 import { Request, Response } from "express";
 import User from "../models/user.model";
 import mongoose from "mongoose";
+import Notification from "../models/notification.model";
 
 interface AuthRequest extends Request {
   user?: any;
@@ -517,6 +518,12 @@ console.log("Follow requests:", targetUser.followRequests);
       targetUser.followRequests?.push(userId);
       await targetUser.save();
 
+      await Notification.create({
+        recipient: targetUserId,
+        sender: userId,
+        type: "follow_request"
+      });
+
       return res.status(200).json({
         success: true,
         message: "Follow request sent successfully",
@@ -628,6 +635,151 @@ export const getFollowRequest=async(req: AuthRequest, res: Response)=>{
     });
   }
   catch(error){
+    return res.status(500).json({
+      success:false,
+      message:"Server Error",
+      error
+    });
+  }
+}
+
+
+export const acceptFollowRequest = async (
+  req: AuthRequest,
+  res: Response
+) => {
+  try {
+    const userId = req.user?._id;
+   const requesterId = Array.isArray(req.params.id)
+  ? req.params.id[0]
+  : req.params.id;
+
+  if (!mongoose.Types.ObjectId.isValid(requesterId)) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid requester ID",
+  });
+}
+    const user = await User.findById(userId);
+    const requester = await User.findById(requesterId);
+
+    if (!user || !requester) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const hasRequest = user.followRequests?.some(
+      (id) => id.toString() === requesterId
+    );
+
+    if (!hasRequest) {
+      return res.status(400).json({
+        success: false,
+        message: "No follow request from this user",
+      });
+    }
+user.followRequests = user.followRequests?.filter(
+  (id) => id.toString() !== requesterId
+);
+
+    user.followers?.push(new mongoose.Types.ObjectId(requesterId));
+requester.following?.push(new mongoose.Types.ObjectId(userId));
+
+    await Promise.all([
+      user.save(),
+      requester.save(),
+    ]);
+   await Notification.updateMany(
+  {
+    recipient: userId,
+    sender: requesterId,
+    type: "follow_request",
+    isRead: false,
+  },
+  {
+    isRead: true,
+  }
+);
+
+await Notification.create({
+  recipient: requesterId,
+  sender: userId,
+  type: "follow_accepted",
+});
+    return res.status(200).json({
+      success: true,
+      message: "Follow request accepted successfully",
+    });
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Server Error",
+      error,
+    });
+  }
+};
+
+export const rejectFollowRequest=async(req: AuthRequest, res: Response)=>{
+  try{
+    const userId=req.user?._id;
+   const requesterId = Array.isArray(req.params.id)
+  ? req.params.id[0]
+  : req.params.id;
+  if (!mongoose.Types.ObjectId.isValid(requesterId)) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid requester ID",
+  });
+}
+  const user=await User.findById(userId);
+  if(!user){
+    return res.status(404).json({
+      success:false,
+      message:"User not found"
+    });
+
+  }
+  const requester = await User.findById(requesterId);
+
+if (!requester) {
+  return res.status(404).json({
+    success: false,
+    message: "Requester not found",
+  });
+}
+  const hasRequest=user.followRequests?.some(
+    (id)=>id.toString()===requesterId
+  );  
+  if(!hasRequest){
+    return res.status(400).json({
+      success:false,
+      message:"No follow request from this user"
+    });
+  }
+  user.followRequests=user.followRequests?.filter(
+    (id)=>id.toString()!==requesterId
+  );
+  await user.save();
+  await Notification.updateMany(
+  {
+    recipient: userId,
+    sender: requesterId,
+    type: "follow_request",
+    isRead: false,
+  },
+  {
+    isRead: true,
+  }
+);
+  return res.status(200).json({
+    success:true,
+    message:"Follow request rejected successfully"
+  });
+  
+}catch(error){
     return res.status(500).json({
       success:false,
       message:"Server Error",

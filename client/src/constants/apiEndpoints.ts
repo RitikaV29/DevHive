@@ -30,6 +30,8 @@ export const API_ENDPOINTS = {
     SEND_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/followRequest`,
     CANCEL_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/unfollowRequest`,
     GET_FOLLOW_REQUESTS: "/api/user/follow-requests",
+    ACCEPT_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/accept-follow-request`,
+    REJECT_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/reject-follow-request`,
   },
 
   // ========================================
@@ -60,4 +62,10 @@ export const API_ENDPOINTS = {
     DELETE_COMMENT: (commentId: string) => `/api/comment/deleteComment/${commentId}`,
     CREATE_REPLY: (postId: string) => `/api/comment/reply/${postId}`,
   },
+
+  NOTIFICATION:{
+    GET_NOTIFICATIONS:"/api/notification/notifications",
+    GET_UNREAD_COUNT:"/api/notification/unread-count",
+    MARK_AS_READ:(id:string)=>`/api/notification/mark-as-read/${id}`
+  }
 };

@@ -8,6 +8,7 @@ import authRoutes from "./routes/auth.routes";
 import postRoutes from "./routes/post.routes";
 import commentRoutes from "./routes/comment.routes";
 dotenv.config();
+import notificationRoutes from "./routes/notification.routes";
 
 connectDB();
 const app = express();
@@ -27,6 +28,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/post",postRoutes);
 app.use("/api/comment",commentRoutes);
+app.use("/api/notification",notificationRoutes);
 app.get("/", (req, res) => {
   res.send("API is running...");
 });

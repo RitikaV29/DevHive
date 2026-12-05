@@ -14,6 +14,9 @@ import {
   cancelFollowRequest,
   
   getFollowRequest,
+  acceptFollowRequest,
+  rejectFollowRequest,
+  
 } from "../controllers/user.controller";
 
 
@@ -39,4 +42,6 @@ router.delete("/:id/unfollow", protect, unfollowUser);
 router.post("/:id/followRequest", protect, sendFollowRequest);
 router.delete("/:id/unfollowRequest", protect, cancelFollowRequest);
 router.get("/follow-requests", protect, getFollowRequest);
+router.put("/:id/accept-follow-request", protect, acceptFollowRequest);
+router.put("/:id/reject-follow-request", protect, rejectFollowRequest);
 export default router;

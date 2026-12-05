@@ -1,5 +1,4 @@
 
-
 import { useState } from "react";
 import {
   Home,
@@ -17,6 +16,8 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
+import { useUnreadNotificationCount } from "../../hooks/useNotifications";
+
 
 const menuItems = [
   { title: "Feed", icon: Home, link: "/userDashboard/feed" },
@@ -35,7 +36,8 @@ const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-
+  const {data: unreadData} = useUnreadNotificationCount();
+ const unreadCount = unreadData?.unreadCount || 0;
   const handleLogout = async () => {
     await logout();
     navigate("/");
@@ -83,7 +85,18 @@ const Sidebar = () => {
               {isActive && (
                 <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-violet-500" />
               )}
-              <Icon size={20} className={`shrink-0 ${isActive ? "text-violet-400" : ""}`} />
+              <div className="relative shrink-0">
+  <Icon
+    size={20}
+    className={isActive ? "text-violet-400" : ""}
+  />
+
+  {item.title === "Notifications" && unreadCount > 0 && (
+    <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+      {unreadCount > 99 ? "99+" : unreadCount}
+    </span>
+  )}
+</div>
               {!collapsed && <span className="truncate">{item.title}</span>}
               {!collapsed && !item.link && (
                 <span className="ml-auto rounded-full bg-zinc-800 px-2 py-0.5 text-[11px] text-zinc-500">

@@ -43,14 +43,15 @@ const handlePublish = async () => {
     });
 
     const response = await createPost(formData);
+    console.log("Post created:", response);
     toast.success("Post created successfully!");
     console.log(response);
 
     onClose();
 
   } catch (error) {
-    toast.error("Failed to create post. Please try again.");
     console.error("Error creating post:", error);
+    toast.error("Failed to create post. Please try again.");
   } finally {
     setPublishing(false);
   }
