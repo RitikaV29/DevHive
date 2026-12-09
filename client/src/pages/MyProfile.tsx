@@ -2,14 +2,19 @@ import { useEffect, useState } from "react";
 
 import {
 
-  MapPin,
+ 
   Users,
   UserRound,
   Loader2,
+  X,
+  ChevronRight,
+  ChevronLeft
 } from "lucide-react";
 import { getMyProfile } from "../services/userService";
 import { TbSourceCode } from "react-icons/tb";
 import EditProfile from "../components/user/EditProfile";
+import { getPostsByUserId } from "../services/postService";
+import PostCard from "../components/post/PostCard";
 
 interface UserProfile {
   _id: string;
@@ -24,10 +29,25 @@ interface UserProfile {
 }
 
 const MyProfile = () => {
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  const [posts,setPosts]=useState<any[]>([]);
+  const [loadingPosts, setLoadingPosts] = useState(true);
   const[isEditOpen, setIsEditOpen] = useState(false);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const[selectedPost, setSelectedPost] = useState<any | null>(null);
 
+  const fetchMyPosts=async()=>{
+    try{
+      const response=await getPostsByUserId();
+      setPosts(response||[]);
+      console.log("Fetched my posts:", response);
+    } catch (error) {
+      console.error("Error fetching my posts:", error);
+    } finally {
+      setLoadingPosts(false);
+    }
+  }
   const fetchProfile = async () => {
     try {
       const response = await getMyProfile();
@@ -41,8 +61,33 @@ const MyProfile = () => {
 
   useEffect(() => {
     fetchProfile();
+    fetchMyPosts();
   }, []);
+useEffect(() => {
+  if (!selectedPost) return;
 
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      setActiveMediaIndex((prev) => Math.max(0, prev - 1));
+    }
+
+    if (e.key === "ArrowRight") {
+      setActiveMediaIndex((prev) =>
+        Math.min((selectedPost.media?.length || 1) - 1, prev + 1)
+      );
+    }
+
+    if (e.key === "Escape") {
+      setSelectedPost(null);
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+
+  return () => {
+    window.removeEventListener("keydown", handleKeyDown);
+  };
+}, [selectedPost]);
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -165,6 +210,198 @@ const MyProfile = () => {
           )}
         </div>
 
+        {/* Posts Section */}
+<div className="mt-6 bg-[#181818] border border-zinc-800 rounded-2xl p-6">
+  <h2 className="text-lg font-semibold mb-5">
+    Posts <span className="text-gray-500">({posts.length})</span>
+  </h2>
+
+  {loadingPosts ? (
+    <div className="flex justify-center py-10">
+      <Loader2 className="animate-spin text-violet-500" size={28} />
+    </div>
+  ) : posts.length === 0 ? (
+    <div className="text-center py-12 text-gray-500">
+      <p className="text-lg">No posts yet</p>
+      <p className="text-sm mt-1">Your posts will appear here.</p>
+    </div>
+  ) : (
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+    {posts.map((post) => (
+  <div
+    key={post._id}
+    onClick={() =>{ setSelectedPost(post);setActiveMediaIndex(0);}}
+    className="aspect-square rounded-xl overflow-hidden bg-[#222] border border-zinc-800 relative group"
+  >
+    {post.media?.length > 0 ? (
+      post.media[0].mediaType === "video" ? (
+        <video
+          src={post.media[0].url}
+          className="w-full h-full object-cover"
+          muted
+        />
+      ) : (
+        <img
+          src={post.media[0].url}
+          alt="Post"
+          className="w-full h-full object-cover"
+        />
+      )
+    ) : (
+    <div className="w-full h-full flex flex-col justify-between p-4 bg-gradient-to-br from-violet-500/10 via-[#222] to-[#181818]">
+
+  <div>
+    {post.postType === "project" && (
+      <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-violet-500/15 border border-violet-500/20 text-violet-400 text-xs font-medium">
+        PROJECT
+      </span>
+    )}
+
+    <p className="text-gray-200 text-sm font-medium leading-relaxed mt-4 line-clamp-6">
+      {post.content}
+    </p>
+  </div>
+
+  <span className="text-xs text-zinc-500">
+    DevHive
+  </span>
+
+</div>
+    )}
+
+    {post.media?.length > 1 && (
+      <div className="absolute top-2 right-2 bg-black/70 rounded-md px-2 py-1 text-xs">
+        +{post.media.length - 1}
+      </div>
+    )}
+
+   
+  </div>
+))}
+    </div>
+  )}
+</div>
+{selectedPost && user && (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+    onClick={() => setSelectedPost(null)}
+  > <button
+  onClick={() => setSelectedPost(null)}
+  className="absolute top-3 right-3 z-50 p-2 rounded-full bg-black/70 text-white hover:bg-zinc-700 transition"
+>
+  <X size={20} />
+  </button>
+    <div
+  className="relative w-full max-w-5xl h-[85vh] grid grid-cols-1 md:grid-cols-2 overflow-hidden rounded-2xl bg-[#181818]"
+  onClick={(e) => e.stopPropagation()}
+>
+ 
+
+  {/* Left Side - Post Media */}
+{/* <div className="bg-black flex items-center justify-center overflow-hidden">
+  {selectedPost.media?.[0]?.mediaType === "image" ? (
+    <img
+      src={selectedPost.media[0].url}
+      alt="Post"
+      className="w-full h-full object-contain"
+    />
+  ) : selectedPost.media?.[0]?.mediaType === "video" ? (
+    <video
+      src={selectedPost.media[0].url}
+      controls
+      className="w-full h-full object-contain"
+    />
+  ) : (
+    <div className="p-8 text-center text-gray-400">
+      {selectedPost.content}
+    </div>
+  )}
+</div> */}
+<div className="relative bg-black flex items-center justify-center overflow-hidden">
+  {selectedPost.media?.[activeMediaIndex]?.mediaType === "image" ? (
+    <img
+      src={selectedPost.media[activeMediaIndex].url}
+      alt="Post"
+      className="w-full h-full object-contain"
+    />
+  ) : selectedPost.media?.[activeMediaIndex]?.mediaType === "video" ? (
+    <video
+      key={selectedPost.media[activeMediaIndex].url}
+      src={selectedPost.media[activeMediaIndex].url}
+      controls
+      className="w-full h-full object-contain"
+    />
+  ) : (
+    <div className="p-8 text-center text-gray-400">
+      {selectedPost.content}
+    </div>
+  )}
+
+  {/* Previous Button */}
+ {activeMediaIndex > 0 && (
+  <button
+    onClick={() => setActiveMediaIndex((prev) => prev - 1)}
+    className="absolute left-3 top-1/2 -translate-y-1/2 
+    bg-black/60 hover:bg-black/90 p-2 rounded-full 
+    text-white transition-all duration-200"
+  >
+    <ChevronLeft size={24} />
+  </button>
+)}
+
+  {/* Next Button */}
+ {activeMediaIndex < (selectedPost.media?.length || 0) - 1 && (
+  <button
+    onClick={() => setActiveMediaIndex((prev) => prev + 1)}
+    className="absolute right-3 top-1/2 -translate-y-1/2 
+    bg-black/60 hover:bg-black/90 p-2 rounded-full 
+    text-white transition-all duration-200"
+  >
+    <ChevronRight size={24} />
+  </button>
+)}
+
+  {/* Media Counter */}
+  {selectedPost.media?.length > 1 && (
+    <span className="absolute top-3 right-3 bg-black/70 px-3 py-1 rounded-full text-xs text-white">
+      {activeMediaIndex + 1}/{selectedPost.media.length}
+    </span>
+  )}
+</div>
+<div className="overflow-y-auto min-h-0">
+      <PostCard
+        isModal
+        hideMedia
+        {...selectedPost}
+        user={{
+          _id: user._id,
+          name: user.name,
+          username: user.username,
+          avatar: user.avatar || "",
+        }}
+        likes={selectedPost.likes?.length || 0}
+        comments={selectedPost.comments?.length || 0}
+        onDelete={(postId) => {
+          setPosts((prev) =>
+            prev.filter((post) => post._id !== postId)
+          );
+          setSelectedPost(null);
+        }}
+        onEdit={(updatedPost) => {
+          setPosts((prev) =>
+            prev.map((post) =>
+              post._id === updatedPost._id
+                ? { ...post, ...updatedPost }
+                : post
+            )
+          );
+          setSelectedPost(null);
+        }}
+      />
+      </div>
+    </div>
+  </div>
+)}
         {isEditOpen && (
           <EditProfile
             user={user}

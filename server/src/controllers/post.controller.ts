@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import Post from "../models/post.model";
 import mongoose from "mongoose";
+import Notification from "../models/notification.model";
 //Create Post
 export const createPost = async (req: Request, res: Response) => {
   try {
@@ -294,6 +295,8 @@ const userObjectId = new mongoose.Types.ObjectId(userId);
         (id) => id.toString() !== userId.toString()
       );
 
+
+   
       await post.save();
 
       return res.status(200).json({
@@ -306,6 +309,15 @@ const userObjectId = new mongoose.Types.ObjectId(userId);
     post.likes.push(userObjectId);
 
     await post.save();
+    if (post.user.toString() !== userId.toString()) {
+  await Notification.create({
+    recipient: post.user,
+    sender: userId,
+    type: "post_like",
+    postId: post._id,
+  });
+  console.log("Notification created for post like");
+}
 
     return res.status(200).json({
       success: true,
