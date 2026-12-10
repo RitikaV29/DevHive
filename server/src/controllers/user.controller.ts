@@ -125,36 +125,6 @@ export const getAllUsers = async (
 };
 
 
-// ================= GET SINGLE USER =================
-
-export const getSingleUser = async (
-  req: Request,
-  res: Response
-) => {
-  try {
-    const user = await User.findById(req.params.id)
-      .select("-password")
-      .populate("followers following", "name username");
-
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: "User not found",
-      });
-    }
-
-    res.status(200).json({
-      success: true,
-      user,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Server Error",
-      error,
-    });
-  }
-};
 
 // ================= UPDATE PROFILE =================
 
@@ -780,6 +750,39 @@ if (!requester) {
   });
   
 }catch(error){
+    return res.status(500).json({
+      success:false,
+      message:"Server Error",
+      error
+    });
+  }
+}
+
+
+export const getUserById=async(req: AuthRequest, res: Response)=>{
+  try{
+    const userId=String(req.params.id);
+    if(!mongoose.Types.ObjectId.isValid(userId)){
+      return res.status(400).json({
+        success:false,
+        message:"Invalid user ID"
+      });
+    }
+    const user=await User.findById(userId).select("-password");
+    if(!user){
+      return res.status(404).json({
+        success:false,
+        message:"User not found"
+      });
+    }
+    
+    return res.status(200).json({
+      success:true,
+      user
+    });
+
+
+  }catch(error){
     return res.status(500).json({
       success:false,
       message:"Server Error",

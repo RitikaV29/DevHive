@@ -63,3 +63,9 @@ export const acceptFollowRequest=async(requesterId:string)=>{
   const response=await api.put(API_ENDPOINTS.USER.REJECT_FOLLOW_REQUEST(requesterId))
   return response.data;
  }
+
+ export const getUserById=async(userId:string)=>{
+  const response=await api.get(API_ENDPOINTS.USER.GET_USER_BY_ID(userId))
+  return response.data;
+ }
+

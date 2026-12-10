@@ -39,3 +39,8 @@ export const toggleSavePost=async(id:string)=>{
   const response=await api.post(`${API_ENDPOINTS.POST.TOGGLE_SAVE_POST}/${id}`)
   return response.data;
 }
+
+export const getPostsByProfileUserId=async(userId:string)=>{
+  const response=await api.get(`${API_ENDPOINTS.POST.GET_POSTS_BY_PROFILE_USER_ID}/${userId}`)
+  return response.data.posts;
+}

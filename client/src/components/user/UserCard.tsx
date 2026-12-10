@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { cancelFollowRequest, followUser, sendFollowRequest, unfollowUser } from "../../services/userService";
 import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
 
 interface User {
   _id: string;
@@ -27,6 +28,8 @@ const UserCard = ({ developer }: UserCardProps) => {
 
    const[followersCount,setFollowersCount]=useState(developer.followers?.length || 0)
   const [loading, setLoading] = useState(false);
+
+  const navigate=useNavigate();
 // const handleFollowToggle = async () => {
 //   if (isFollowing) {
 //    const result = await Swal.fire({
@@ -125,7 +128,7 @@ const handleFollow = async () => {
 };
 
 return (
-    <div className="bg-[#181818] border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/50 transition-all">
+    <div onClick={() => navigate(`/userDashboard/profile/${developer._id}`)} className="bg-[#181818] border border-zinc-800 rounded-2xl p-5 hover:border-violet-500/50 transition-all">
 
       {/* Profile */}
       {/* Profile */}
@@ -152,7 +155,11 @@ return (
   </div>
 
   <button
-  onClick={handleFollow}
+
+  onClick={(e) => {
+    e.stopPropagation();
+    handleFollow();
+  }}
   disabled={loading}
   className={`px-4 py-1.5 rounded-lg text-sm font-medium transition ${
     followStatus === "following"
@@ -205,6 +212,7 @@ return (
 
         {developer.githubLink && (
           <a
+            onClick={(e) => e.stopPropagation()}
             href={developer.githubLink}
             target="_blank"
             rel="noopener noreferrer"

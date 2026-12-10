@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import Post from "../models/post.model";
 import mongoose from "mongoose";
 import Notification from "../models/notification.model";
+import User from "../models/user.model";
 //Create Post
 export const createPost = async (req: Request, res: Response) => {
   try {
@@ -383,6 +384,72 @@ export const toggleSavePost = async (req: Request, res: Response) => {
     });
   } catch (error) {
     return res.status(500).json({
+      success: false,
+      message: "Server Error",
+      error,
+    });
+  }
+};
+
+
+export const getPostsByProfileUserId = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+const profileUserId = String(req.params.userId);
+
+const profileUser = await User.findById(profileUserId).select(
+  "_id isPrivate followers"
+);
+
+if (!profileUser) {
+  return res.status(404).json({
+    success: false,
+    message: "User not found",
+  });
+}
+const currentUserId = req.user?._id;
+
+const isOwner =
+  currentUserId?.toString() === profileUser._id.toString();
+
+const isFollowing = profileUser.followers?.some(
+  (id) => id.toString() === currentUserId?.toString()
+);
+
+if (profileUser.isPrivate && !isOwner && !isFollowing) {
+  return res.status(403).json({
+    success: false,
+    message: "This is a private account",
+  });
+}
+const posts = await Post.find({ user: profileUser._id });
+
+const postsWithLikeStatus = posts.map((post) => {
+  const postObject = post.toObject();
+
+  const isLiked = post.likes.some(
+    (id) => id.toString() === currentUserId?.toString()
+  );
+
+  const isSaved = post.savedBy.some(
+    (id) => id.toString() === currentUserId?.toString()
+  );
+
+  return {
+    ...postObject,
+    isLiked,
+    isSaved,
+  };
+});
+return res.status(200).json({
+  success: true,
+  message: "User posts fetched successfully",
+  posts: postsWithLikeStatus,
+});
+  } catch (error) {
+    res.status(500).json({
       success: false,
       message: "Server Error",
       error,

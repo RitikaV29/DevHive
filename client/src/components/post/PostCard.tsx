@@ -278,7 +278,14 @@ const PostCard = ({
   }`}
     >
       {/* Header */}
-      <header className="flex items-start gap-3">
+      {/* <header className="flex items-start gap-3"> */}
+      <header
+  className={`flex items-center gap-3 ${
+    isModal
+      ? "border-b border-zinc-800 pb-4"
+      : ""
+  }`}
+>
         <Avatar src={postUser.avatar} name={postUser.name} />
 
         <div className="min-w-0 flex-1">
@@ -359,11 +366,20 @@ const PostCard = ({
       </header>
 
       {/* Content */}
-      {content && (
+      {/* {content && (
         <p className="mt-4 whitespace-pre-wrap break-words leading-7 text-zinc-300">
           {content}
         </p>
-      )}
+      )} */}
+      {content && (
+  <p
+    className={`whitespace-pre-wrap break-words leading-7 text-zinc-300 ${
+      isModal ? "mt-4" : "mt-4"
+    }`}
+  >
+    {content}
+  </p>
+)}
 
       {/* Media */}
       {!hideMedia && media && media.length > 0 && (

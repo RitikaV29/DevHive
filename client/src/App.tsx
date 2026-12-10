@@ -15,6 +15,7 @@ import FindDevelopers from "./pages/FindDevelopers";
 import MyProfile from "./pages/MyProfile";
 import Settings from "./pages/Settings";
 import Notifications from "./pages/Notifications";
+import UserProfile from "./pages/UserProfile";
 
 function App() {
 const CreatePostPage = () => {
@@ -38,6 +39,7 @@ const CreatePostPage = () => {
           <Route path="exploreProjects" element={<ExploreProjects />} />
           <Route path="findDevelopers" element={<FindDevelopers />} />
           <Route path="myProfile" element={<MyProfile />} />
+          <Route path="profile/:userId" element={<UserProfile />} />
           <Route path="settings" element={<Settings />} />
           <Route path="notifications" element={<Notifications />} />
         </Route>

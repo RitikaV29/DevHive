@@ -22,9 +22,10 @@ export const API_ENDPOINTS = {
     DELETE_PROFILE: "/api/user/profile/delete",
 
     GET_ALL_USERS: "/api/user/all",
+    
 
-    GET_SINGLE_USER: (id: string) =>
-      `/api/user/${id}/getSingle/profile`,
+    GET_USER_BY_ID: (id: string) =>
+      `/api/user/${id}/userProfile`,
     FOLLOW_USER: (id: string) => `/api/user/${id}/follow`,
     UNFOLLOW_USER: (id: string) => `/api/user/${id}/unfollow`,
     SEND_FOLLOW_REQUEST: (id: string) => `/api/user/${id}/followRequest`,
@@ -49,8 +50,8 @@ export const API_ENDPOINTS = {
     DELETE_POST:`/api/post/deletePost`,
     UPDATE_POST:`/api/post/updatePost`,
     LIKE_POST:`/api/post/likePost`,
-    TOGGLE_SAVE_POST:`/api/post/toggleSavePost`
-
+    TOGGLE_SAVE_POST:`/api/post/toggleSavePost`,
+    GET_POSTS_BY_PROFILE_USER_ID:`/api/post/getPost`
   },
 
   // ========================================

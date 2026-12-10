@@ -5,7 +5,7 @@ import express from "express";
 import {
   getProfile,
   getAllUsers,
-  getSingleUser,
+
   updateProfile,
   deleteUser,
   followUser,
@@ -16,6 +16,7 @@ import {
   getFollowRequest,
   acceptFollowRequest,
   rejectFollowRequest,
+  getUserById,
   
 } from "../controllers/user.controller";
 
@@ -36,7 +37,7 @@ router.delete("/profile/delete", protect, deleteUser);
 router.get("/all", protect, getAllUsers);
 
 
-router.get("/:id/getSingle/profile", getSingleUser);
+
 router.post("/:id/follow", protect, followUser);
 router.delete("/:id/unfollow", protect, unfollowUser);
 router.post("/:id/followRequest", protect, sendFollowRequest);
@@ -44,4 +45,5 @@ router.delete("/:id/unfollowRequest", protect, cancelFollowRequest);
 router.get("/follow-requests", protect, getFollowRequest);
 router.put("/:id/accept-follow-request", protect, acceptFollowRequest);
 router.put("/:id/reject-follow-request", protect, rejectFollowRequest);
+router.get("/:id/userProfile", protect, getUserById);
 export default router;
