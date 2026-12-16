@@ -45,6 +45,7 @@ const notificationSchema = new Schema<INotification>(
 
     postId: {
       type: Schema.Types.ObjectId,
+      ref: "Post",
     },
 
     commentId: {

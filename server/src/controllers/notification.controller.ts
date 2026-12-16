@@ -11,8 +11,14 @@ export const getNotifications = async (
     const notifications = await Notification.find({
       recipient: userId,
     })
-      .populate("sender", "name username avatar")
-      .sort({ createdAt: -1 });
+      .populate("sender", "name username avatar").populate({
+  path: "postId",
+  select: "user",
+  populate: {
+    path: "user",
+    select: "_id",
+  },
+}).sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,

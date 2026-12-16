@@ -1,8 +1,10 @@
 import { Bell } from "lucide-react";
 import { useMarkNotificationAsRead, useNotifications } from "../hooks/useNotifications";
 import { useAcceptFollowRequest, useRejectFollowRequest } from "../hooks/useFollow";
+import { useNavigate } from "react-router-dom";
 
 const Notifications = () => {
+  const navigate=useNavigate();
   const { data,isLoading,isError } = useNotifications();
   const markAsRead=useMarkNotificationAsRead();
   const notifications = data?.notifications || [];
@@ -27,6 +29,32 @@ const rejectRequest = useRejectFollowRequest();
 
     default:
       return "interacted with you";
+  }
+};
+
+const handleNotificationClick = (notification: any) => {
+  console.log("Clicked notification:", notification);
+  if (!notification.isRead) {
+    markAsRead.mutate(notification._id);
+  }
+
+  if (notification.type === "follow_request" ||
+      notification.type === "follow_accepted") {
+    navigate(`/userDashboard/profile/${notification.sender._id}`);
+    return;
+  }
+
+  if (
+    notification.type === "post_like" ||
+    notification.type === "post_comment" ||
+    notification.type === "comment_reply"
+  ) {
+   navigate(`/userDashboard/profile/${notification.postId.user._id}`, {
+  state: {
+    postId: notification.postId._id,
+    commentId: notification.commentId,
+  },
+});
   }
 };
   return (
@@ -66,11 +94,9 @@ const rejectRequest = useRejectFollowRequest();
       <div
         key={notification._id}
         onClick={() => {
-          if (!notification.isRead) {
-            markAsRead.mutate(notification._id);
-          }
+          handleNotificationClick(notification);
         }}
-        className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-[#181818] p-4"
+        className="flex items-center gap-4 rounded-xl border border-zinc-800 bg-[#181818] p-4 cursor-pointer"
       >
         {notification.sender?.avatar ? (
   <img
@@ -100,7 +126,7 @@ const rejectRequest = useRejectFollowRequest();
  !notification.isRead &&  (
   <div className="flex gap-2 mt-3">
     <button
-      onClick={() => acceptRequest.mutate(notification.sender._id)}
+      onClick={(e) =>{e.stopPropagation(); acceptRequest.mutate(notification.sender._id)}}
       disabled={acceptRequest.isPending || rejectRequest.isPending}
       className="rounded-lg bg-violet-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-violet-700 disabled:opacity-50"
     >
@@ -108,7 +134,7 @@ const rejectRequest = useRejectFollowRequest();
     </button>
 
     <button
-      onClick={() => rejectRequest.mutate(notification.sender._id)}
+      onClick={(e) => { e.stopPropagation(); rejectRequest.mutate(notification.sender._id); }}
       disabled={acceptRequest.isPending || rejectRequest.isPending}
       className="rounded-lg border border-zinc-700 px-4 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
     >

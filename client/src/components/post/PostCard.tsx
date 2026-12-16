@@ -58,6 +58,7 @@ interface PostProps {
   onEdit: (updatedPost: UpdatedPostData) => void;
   hideMedia?: boolean;
   isModal?: boolean;
+  commentId?: string; // Optional commentId for navigating to a specific comment
 }
 
 /* ---------- small UI helpers (no logic) ---------- */
@@ -105,6 +106,7 @@ const PostCard = ({
   onEdit,
   hideMedia = false,
   isModal = false,
+  commentId,
 }: PostProps) => {
   const { user } = useAuth();
   const isCurrentUser = user?._id === postUser._id;
@@ -134,7 +136,21 @@ const PostCard = ({
       fetchComments();
     }
   }, [_id, showComments]);
+useEffect(() => {
+  if (commentId) {
+    setShowComments(true);
+  }
+}, [commentId]);
+useEffect(() => {
+  if (!commentId || !showComments || commentsList.length === 0) return;
 
+  const target = document.getElementById(`comment-${commentId}`);
+
+  target?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+}, [commentId, showComments, commentsList]);
   const handleLike = async () => {
     try {
       const result = await likePost(_id);
@@ -490,7 +506,15 @@ const PostCard = ({
               </p>
             ) : (
               topLevelComments.map((comment) => (
-                <div key={comment._id} className="flex gap-3">
+               <div
+  key={comment._id}
+  id={`comment-${comment._id}`}
+  className={`flex gap-3 rounded-xl transition ${
+    commentId === comment._id
+      ? "bg-violet-500/10 ring-1 ring-violet-500/40 p-2"
+      : ""
+  }`}
+>
                   <Avatar
                     src={comment.user?.avatar}
                     name={comment.user?.name}
@@ -579,7 +603,15 @@ const PostCard = ({
                     {getReplies(comment._id).length > 0 && (
                       <div className="mt-3 space-y-3 border-l border-zinc-800 pl-4">
                         {getReplies(comment._id).map((reply) => (
-                          <div key={reply._id} className="flex gap-2.5">
+                        <div
+  key={reply._id}
+  id={`comment-${reply._id}`}
+  className={`flex gap-2.5 rounded-xl transition ${
+    commentId === reply._id
+      ? "bg-violet-500/10 ring-1 ring-violet-500/40 p-2"
+      : ""
+  }`}
+>
                             <Avatar
                               src={reply.user?.avatar}
                               name={reply.user?.name}

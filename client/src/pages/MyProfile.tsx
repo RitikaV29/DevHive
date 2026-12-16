@@ -13,6 +13,7 @@ import { TbSourceCode } from "react-icons/tb";
 import EditProfile from "../components/user/EditProfile";
 import { getPostsByUserId } from "../services/postService";
 import PostCard from "../components/post/PostCard";
+import { useLocation } from "react-router-dom";
 
 interface UserProfile {
   _id: string;
@@ -27,6 +28,7 @@ interface UserProfile {
 }
 
 const MyProfile = () => {
+  const location=useLocation();
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [posts, setPosts] = useState<any[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
@@ -86,6 +88,18 @@ const MyProfile = () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selectedPost]);
+  useEffect(() => {
+  const postId = location.state?.postId;
+
+  if (!postId || posts.length === 0) return;
+
+  const targetPost = posts.find((post) => post._id === postId);
+
+  if (targetPost) {
+    setSelectedPost(targetPost);
+    setActiveMediaIndex(0);
+  }
+}, [location.state, posts]);
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -362,6 +376,7 @@ const MyProfile = () => {
                 <PostCard
                   isModal
                   hideMedia
+                  commentId={location.state?.commentId}
                   {...selectedPost}
                   user={{
                     _id: user._id,

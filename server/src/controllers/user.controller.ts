@@ -769,6 +769,22 @@ export const getUserById=async(req: AuthRequest, res: Response)=>{
       });
     }
     const user=await User.findById(userId).select("-password");
+    const currentUserId = req.user?._id;
+
+const isFollowing = user?.followers?.some(
+  (id) => id.toString() === currentUserId?.toString()
+);
+
+const isRequested = user?.followRequests?.some(
+  (id) => id.toString() === currentUserId?.toString()
+);
+
+
+const followStatus = isFollowing
+  ? "following"
+  : isRequested
+  ? "requested"
+  : "none";
     if(!user){
       return res.status(404).json({
         success:false,
@@ -778,7 +794,10 @@ export const getUserById=async(req: AuthRequest, res: Response)=>{
     
     return res.status(200).json({
       success:true,
-      user
+      user:{
+        ...user.toObject(),
+        followStatus
+      }
     });
 
 
